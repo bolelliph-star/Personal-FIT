@@ -2,8 +2,8 @@ import { useState, type FormEvent } from 'react'
 import { Activity, ArrowRight, Eye, EyeOff, LockKeyhole, Mail, UserRound } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 
-export default function AuthScreen({ onBack }: { onBack?: () => void }) {
-  const [mode, setMode] = useState<'login' | 'signup'>('login')
+export default function AuthScreen({ onBack, initialMode = 'login' }: { onBack?: () => void; initialMode?: 'login' | 'signup' }) {
+  const [mode, setMode] = useState<'login' | 'signup'>(initialMode)
   const [fullName, setFullName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
