@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Activity, ArrowRight, Eye, EyeOff, LockKeyhole, Mail, UserRound } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 
-export default function AuthScreen() {
+export default function AuthScreen({ onBack }: { onBack?: () => void }) {
   const [mode, setMode] = useState<'login' | 'signup'>('login')
   const [fullName, setFullName] = useState('')
   const [email, setEmail] = useState('')
@@ -54,6 +54,7 @@ export default function AuthScreen() {
       <div className="auth-decoration auth-decoration-one" />
       <div className="auth-decoration auth-decoration-two" />
       <section className="auth-card">
+        {onBack && <button className="auth-back" type="button" onClick={onBack}>← Voltar para o início</button>}
         <div className="auth-brand">
           <div className="brand-mark"><Activity size={22} strokeWidth={2.8} /></div>
           <div><strong>PERSONAL<span>FIT</span></strong><small>TRAINING PLATFORM</small></div>
