@@ -1,0 +1,20 @@
+{
+  "name": "PERSONAL FIT",
+  "short_name": "PERSONAL FIT",
+  "description": "Sua evolução, acompanhada de perto.",
+  "lang": "pt-BR",
+  "start_url": "/Personal-FIT/",
+  "scope": "/Personal-FIT/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#10120f",
+  "theme_color": "#10120f",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
