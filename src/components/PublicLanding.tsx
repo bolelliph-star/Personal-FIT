@@ -1,13 +1,43 @@
-import { Activity, ArrowRight, ArrowUpRight, CalendarDays, Check, Dumbbell, LineChart, ShieldCheck, Sparkles, Users, Zap } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { Activity, ArrowRight, ArrowUpRight, CalendarDays, Check, Download, Dumbbell, LineChart, ShieldCheck, Sparkles, Users, Zap } from 'lucide-react'
 
 type Props = { onLogin: () => void; onSignup: () => void }
 
+type InstallPromptEvent = Event & {
+  prompt: () => Promise<void>
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed'; platform: string }>
+}
+
 export default function PublicLanding({ onLogin, onSignup }: Props) {
+  const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(null)
+
+  useEffect(() => {
+    const handleInstallAvailable = (event: Event) => {
+      event.preventDefault()
+      setInstallPrompt(event as InstallPromptEvent)
+    }
+    const handleInstalled = () => setInstallPrompt(null)
+
+    window.addEventListener('beforeinstallprompt', handleInstallAvailable)
+    window.addEventListener('appinstalled', handleInstalled)
+    return () => {
+      window.removeEventListener('beforeinstallprompt', handleInstallAvailable)
+      window.removeEventListener('appinstalled', handleInstalled)
+    }
+  }, [])
+
+  async function handleInstall() {
+    if (!installPrompt) return
+    await installPrompt.prompt()
+    await installPrompt.userChoice
+    setInstallPrompt(null)
+  }
+
   return <main className="public-site">
     <header className="public-nav">
       <a className="public-brand" href="#inicio"><span className="brand-mark"><Activity size={21}/></span><span><strong>PERSONAL<span>FIT</span></strong><small>TRAINING PLATFORM</small></span></a>
       <nav className="public-nav-links"><a href="#plataforma">Plataforma</a><a href="#para-quem">Para quem</a><a href="#recursos">Recursos</a></nav>
-      <div className="public-nav-actions"><button className="public-login" onClick={onLogin}>Entrar</button><button className="public-cta small" onClick={onSignup}>Começar agora <ArrowRight size={15}/></button></div>
+      <div className="public-nav-actions">{installPrompt && <button className="public-install" onClick={handleInstall}><Download size={14}/> Instalar app</button>}<button className="public-login" onClick={onLogin}>Entrar</button><button className="public-cta small" onClick={onSignup}>Começar agora <ArrowRight size={15}/></button></div>
     </header>
     <section className="public-hero" id="inicio">
       <div className="public-hero-glow"/>
