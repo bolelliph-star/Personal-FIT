@@ -13,7 +13,7 @@ export const supabase = supabaseUrl && supabasePublishableKey
     })
   : null
 
-export type AppRole = 'personal' | 'student'
+export type AppRole = 'admin' | 'personal' | 'student'
 export type Profile = {
   id: string
   full_name: string
