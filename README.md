@@ -18,7 +18,8 @@ Nunca coloque uma chave `sb_secret_...` ou service-role no frontend ou no reposi
 ## Autenticação e perfis
 - Login com e-mail e senha via Supabase Auth.
 - Cadastro cria perfil automaticamente como aluno.
-- O painel é selecionado pelo campo `profiles.role`: `personal` ou `student`.
+- A página pública apresenta a plataforma antes do login; o acesso é opcional para conhecer o produto.
+- O painel é selecionado pelo campo `profiles.role`: `admin`, `personal` ou `student`.
 - O formulário público não permite escolher ou alterar a própria função.
 - O painel de personal ainda contém métricas e agenda demonstrativas; os dados reais serão conectados nas próximas etapas.
 
