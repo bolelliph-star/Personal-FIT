@@ -164,7 +164,7 @@ function App() {
   const [profile, setProfile] = useState<Profile | null>(null)
   const [loading, setLoading] = useState(true)
   const [profileError, setProfileError] = useState('')
-  const [publicView, setPublicView] = useState<'landing' | 'auth'>('landing')
+  const [publicView, setPublicView] = useState<'landing' | 'login' | 'signup'>('landing')
 
   useEffect(() => {
     if (!supabase) {
@@ -221,6 +221,7 @@ function App() {
     if (!supabase) return
     await supabase.auth.signOut()
     setProfile(null)
+    setPublicView('landing')
   }
 
   if (!supabase) {
@@ -228,9 +229,9 @@ function App() {
   }
 
   if (loading) return <main className="auth-loading"><div className="loading-mark"><Activity size={24} /></div><span>Preparando seu espaço...</span></main>
-  if (!session) return publicView === 'auth'
-    ? <AuthScreen onBack={() => setPublicView('landing')} />
-    : <PublicLanding onLogin={() => setPublicView('auth')} onSignup={() => setPublicView('auth')} />
+  if (!session) return publicView !== 'landing'
+    ? <AuthScreen initialMode={publicView} onBack={() => setPublicView('landing')} />
+    : <PublicLanding onLogin={() => setPublicView('login')} onSignup={() => setPublicView('signup')} />
   if (profileError) return <main className="auth-loading"><div className="setup-card"><h2>Não foi possível abrir sua conta</h2><p>{profileError}</p><button className="auth-submit" onClick={handleSignOut}>Sair e tentar novamente</button></div></main>
   if (!profile) return <main className="auth-loading"><span>Carregando perfil...</span></main>
 
