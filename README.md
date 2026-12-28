@@ -15,6 +15,26 @@ Plataforma integrada para personal trainers e alunos.
 
 Nunca coloque uma chave `sb_secret_...` ou service-role no frontend ou no repositório.
 
+## Autenticação e perfis
+- Login com e-mail e senha via Supabase Auth.
+- Cadastro cria perfil automaticamente como aluno.
+- O painel é selecionado pelo campo `profiles.role`: `personal` ou `student`.
+- O formulário público não permite escolher ou alterar a própria função.
+- O painel de personal ainda contém métricas e agenda demonstrativas; os dados reais serão conectados nas próximas etapas.
+
+### Promover uma conta confiável para personal
+Depois que o usuário criar a conta e confirmar o e-mail, um administrador do projeto pode executar no SQL Editor do Supabase (substituindo o e-mail):
+
+```sql
+update public.profiles p
+set role = 'personal', updated_at = now()
+from auth.users u
+where p.id = u.id
+  and lower(u.email) = lower('EMAIL_DO_PERSONAL');
+```
+
+Não disponibilize essa operação no frontend nem permita que o usuário escolha a função no cadastro.
+
 ## Backend inicial
 A primeira migration cria:
 - `profiles`: perfil vinculado ao usuário do Supabase Auth.
