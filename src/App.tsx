@@ -1,4 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { supabase, type Profile } from './lib/supabase'
+import AuthScreen from './components/AuthScreen'
 import {
   Activity, ArrowDownRight, ArrowRight, ArrowUpRight, Bell, CalendarDays,
   ChevronDown, CircleHelp, Dumbbell, LayoutDashboard, Menu,
@@ -23,7 +25,7 @@ const students = [
   { initials: 'GB', name: 'Gabriel Barros', focus: 'Força', status: 'Em dia', color: 'green', progress: 86 },
 ]
 
-function App() {
+function TrainerDashboard({ profile, onSignOut }: { profile: Profile; onSignOut: () => void }) {
   const [active, setActive] = useState('Visão geral')
   const [menuOpen, setMenuOpen] = useState(false)
   const [showAll, setShowAll] = useState(false)
@@ -61,7 +63,7 @@ function App() {
 
         <div className="sidebar-bottom">
           <div className="help-card"><div className="help-icon"><CircleHelp size={17} /></div><strong>Precisa de ajuda?</strong><p>Estamos aqui para ajudar você a evoluir.</p><button>Central de ajuda <ArrowRight size={14} /></button></div>
-          <button className="profile-mini"><div className="profile-photo">PB</div><span><strong>Personal Trainer</strong><small>Administrador</small></span><MoreHorizontal size={19} /></button>
+          <button className="profile-mini" onClick={onSignOut} title="Sair da conta"><div className="profile-photo">{profile.full_name.split(" ").map(part => part[0]).slice(0, 2).join("").toUpperCase() || "PF"}</div><span><strong>{profile.full_name || "Personal"}</strong><small>Sair da conta</small></span><MoreHorizontal size={19} /></button>
         </div>
       </aside>
 
@@ -77,13 +79,13 @@ function App() {
             <label className="search-box"><Search size={17} /><input placeholder="Buscar aluno, treino..." /><kbd>⌘ K</kbd></label>
             <button className="icon-button notification-button" aria-label="Notificações"><Bell size={19} /><i /></button>
             <div className="top-divider" />
-            <button className="top-profile"><div className="profile-photo">PB</div><ChevronDown size={15} /></button>
+            <button className="top-profile"><div className="profile-photo">{profile.full_name.split(" ").map(part => part[0]).slice(0, 2).join("").toUpperCase() || "PF"}</div><ChevronDown size={15} /></button>
           </div>
         </header>
 
         <div className="page-content">
           <section className="welcome-row">
-            <div><div className="eyebrow"><span className="live-dot" /> SEGUNDA-FEIRA, 28 DE DEZEMBRO</div><h1>Bom dia, Personal <span>👋</span></h1><p>A consistência de hoje constrói os resultados de amanhã.</p></div>
+            <div><div className="eyebrow"><span className="live-dot" /> GESTÃO DE TREINAMENTO</div><h1>Olá, {profile.full_name.split(' ')[0] || 'Personal'} <span>👋</span></h1><p>A consistência de hoje constrói os resultados de amanhã.</p></div>
             <button className="primary-button" onClick={() => setActive('Novo aluno')}><Plus size={18} /> Adicionar aluno</button>
           </section>
 
@@ -125,11 +127,111 @@ function App() {
             </article>
           </section>
 
-          <footer className="page-footer"><span>© 2026 PERSONAL FIT</span><span>Feito para evoluir <span className="footer-heart">♥</span></span><span>VERSÃO 0.1.0</span></footer>
+          <footer className="page-footer"><span>© 2026 PERSONAL FIT</span><span>Feito para evoluir <span className="footer-heart">♥</span></span><span>DADOS DEMONSTRATIVOS · VERSÃO 0.2.0</span></footer>
         </div>
       </main>
     </div>
   )
+}
+
+function StudentHome({ profile, onSignOut }: { profile: Profile; onSignOut: () => void }) {
+  return (
+    <main className="student-shell">
+      <header className="student-topbar">
+        <div className="auth-brand"><div className="brand-mark"><Activity size={21} /></div><div><strong>PERSONAL<span>FIT</span></strong><small>ÁREA DO ALUNO</small></div></div>
+        <button className="student-signout" onClick={onSignOut}>Sair da conta</button>
+      </header>
+      <section className="student-welcome">
+        <span className="auth-eyebrow">SUA JORNADA DE EVOLUÇÃO</span>
+        <h1>Olá, {profile.full_name.split(' ')[0] || 'aluno'}! 👋</h1>
+        <p>Seu espaço de treinos e acompanhamento está sendo preparado.</p>
+        <div className="student-empty-card">
+          <div className="student-empty-icon"><Activity size={25} /></div>
+          <h2>Vamos começar?</h2>
+          <p>Quando seu personal vincular sua conta, seus treinos, histórico e evolução aparecerão aqui.</p>
+          <span className="student-status"><i /> Aguardando vínculo com personal</span>
+        </div>
+      </section>
+      <footer className="auth-footer">© 2026 PERSONAL FIT <span>•</span> FEITO PARA EVOLUIR</footer>
+    </main>
+  )
+}
+
+function App() {
+  const [session, setSession] = useState<import('@supabase/supabase-js').Session | null>(null)
+  const [profile, setProfile] = useState<Profile | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [profileError, setProfileError] = useState('')
+
+  useEffect(() => {
+    if (!supabase) {
+      setLoading(false)
+      return
+    }
+
+    supabase.auth.getSession().then(({ data, error }) => {
+      if (error) setProfileError(error.message)
+      setSession(data.session)
+      setLoading(false)
+    })
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+      setSession(nextSession)
+      setProfileError('')
+    })
+
+    return () => subscription.unsubscribe()
+  }, [])
+
+  useEffect(() => {
+    let cancelled = false
+
+    async function loadProfile() {
+      if (!supabase || !session?.user) {
+        setProfile(null)
+        return
+      }
+
+      setLoading(true)
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('id, full_name, role, avatar_path, created_at, updated_at')
+        .eq('id', session.user.id)
+        .single()
+
+      if (cancelled) return
+      if (error) {
+        setProfileError('Não foi possível carregar seu perfil. ' + error.message)
+        setProfile(null)
+      } else {
+        setProfile(data as Profile)
+        setProfileError('')
+      }
+      setLoading(false)
+    }
+
+    loadProfile()
+    return () => { cancelled = true }
+  }, [session?.user?.id])
+
+  async function handleSignOut() {
+    if (!supabase) return
+    await supabase.auth.signOut()
+    setProfile(null)
+  }
+
+  if (!supabase) {
+    return <main className="setup-screen"><div className="setup-card"><div className="brand-mark"><Activity size={22} /></div><h1>Conecte o PERSONAL FIT</h1><p>Para acessar a plataforma, configure as variáveis <code>VITE_SUPABASE_URL</code> e <code>VITE_SUPABASE_PUBLISHABLE_KEY</code> no arquivo <code>.env.local</code>.</p><span>As chaves de serviço não devem ser usadas no navegador.</span></div></main>
+  }
+
+  if (loading) return <main className="auth-loading"><div className="loading-mark"><Activity size={24} /></div><span>Preparando seu espaço...</span></main>
+  if (!session) return <AuthScreen />
+  if (profileError) return <main className="auth-loading"><div className="setup-card"><h2>Não foi possível abrir sua conta</h2><p>{profileError}</p><button className="auth-submit" onClick={handleSignOut}>Sair e tentar novamente</button></div></main>
+  if (!profile) return <main className="auth-loading"><span>Carregando perfil...</span></main>
+
+  return profile.role === 'personal'
+    ? <TrainerDashboard profile={profile} onSignOut={handleSignOut} />
+    : <StudentHome profile={profile} onSignOut={handleSignOut} />
 }
 
 export default App
