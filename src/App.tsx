@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { supabase, type Profile } from './lib/supabase'
 import AuthScreen from './components/AuthScreen'
+import PublicLanding from './components/PublicLanding'
+import AdminDashboard from './components/AdminDashboard'
 import {
   Activity, ArrowDownRight, ArrowRight, ArrowUpRight, Bell, CalendarDays,
   ChevronDown, CircleHelp, Dumbbell, LayoutDashboard, Menu,
@@ -162,6 +164,7 @@ function App() {
   const [profile, setProfile] = useState<Profile | null>(null)
   const [loading, setLoading] = useState(true)
   const [profileError, setProfileError] = useState('')
+  const [publicView, setPublicView] = useState<'landing' | 'auth'>('landing')
 
   useEffect(() => {
     if (!supabase) {
@@ -225,10 +228,13 @@ function App() {
   }
 
   if (loading) return <main className="auth-loading"><div className="loading-mark"><Activity size={24} /></div><span>Preparando seu espaço...</span></main>
-  if (!session) return <AuthScreen />
+  if (!session) return publicView === 'auth'
+    ? <AuthScreen onBack={() => setPublicView('landing')} />
+    : <PublicLanding onLogin={() => setPublicView('auth')} onSignup={() => setPublicView('auth')} />
   if (profileError) return <main className="auth-loading"><div className="setup-card"><h2>Não foi possível abrir sua conta</h2><p>{profileError}</p><button className="auth-submit" onClick={handleSignOut}>Sair e tentar novamente</button></div></main>
   if (!profile) return <main className="auth-loading"><span>Carregando perfil...</span></main>
 
+  if (profile.role === 'admin') return <AdminDashboard profile={profile} onSignOut={handleSignOut} />
   return profile.role === 'personal'
     ? <TrainerDashboard profile={profile} onSignOut={handleSignOut} />
     : <StudentHome profile={profile} onSignOut={handleSignOut} />
