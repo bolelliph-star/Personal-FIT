@@ -11,7 +11,7 @@ Plataforma integrada para personal trainers e alunos.
 1. Instale as dependências: `npm install`.
 2. Copie `.env.example` para `.env.local`.
 3. Preencha `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY` com os dados do projeto PERSONAL-FIT no Supabase.
-4. Inicie com `npm run dev`.
+4. No Supabase, em Authentication → URL Configuration, configure `http://localhost:5173` como Site URL e adicione `http://localhost:5173/**` às Redirect URLs durante o desenvolvimento local.\n5. Inicie com `npm run dev`.
 
 Nunca coloque uma chave `sb_secret_...` ou service-role no frontend ou no repositório.
 
